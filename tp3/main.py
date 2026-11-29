@@ -3,7 +3,9 @@ main.py - Exécuteur principal du TP
 """
 import os
 import sys
+import os
 
+os.makedirs(r"D:\Documents\TP USTHB\tp_embedded_ai\tp3\outputs", exist_ok=True)
 # 1. Ajout du dossier courant (tp3) et de son parent à sys.path
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 PARENT_DIR = os.path.dirname(CURRENT_DIR)

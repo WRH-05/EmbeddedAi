@@ -29,6 +29,7 @@ def run(show_plots=True):
     axes[1].axis('off')
     fig.suptitle("Section 2.5 Q.1", fontsize=12)
     if show_plots:
+        plt.savefig(r"D:/Documents/TP USTHB/tp_embedded_ai/tp3/outputs/03_unites_1_et_5.png")
         plt.show()
 
     # Q.2 : Les 25 unités cachées (5x5)
@@ -42,6 +43,7 @@ def run(show_plots=True):
         
     fig.suptitle("Section 2.5 Q.2 : Les 25 unités de la couche cachée", fontsize=13)
     if show_plots:
+        plt.savefig(r"D:/Documents/TP USTHB/tp_embedded_ai/tp3/outputs/04_25_unites.png")
         plt.show()
     print("-> Visualisations générées avec succès.")
 

@@ -25,6 +25,7 @@ def traceData(X_subset, nrows=10, ncols=10, show=True):
         
     fig.suptitle("Section 2.2 : 100 exemples aléatoires de chiffres", fontsize=14, y=0.92)
     if show:
+        plt.savefig(r"D:/Documents/TP USTHB/tp_embedded_ai/tp3/outputs/01_dataset.png")
         plt.show()
 
 def run(show_plots=True):

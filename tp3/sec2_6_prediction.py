@@ -45,6 +45,7 @@ def run(show_plots=True):
         plt.imshow(X_single.reshape(20, 20, order='F'), cmap='gray')
         plt.title(f"Prédit : {pred_chiffre} (Vrai : {vrai_chiffre})")
         plt.axis('off')
+        plt.savefig(r"D:/Documents/TP USTHB/tp_embedded_ai/tp3/outputs/05_prediction.png")
         plt.show()
 
 if __name__ == '__main__':

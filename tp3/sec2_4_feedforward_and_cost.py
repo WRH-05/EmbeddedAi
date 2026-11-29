@@ -50,6 +50,7 @@ def run(show_plots=True):
         plt.xlabel("x")
         plt.ylabel("sigmoid(x)")
         plt.grid(True)
+        plt.savefig(r"D:/Documents/TP USTHB/tp_embedded_ai/tp3/outputs/02_sigmoid.png")
         plt.show()
 
     J_init = nnCost(nn_params, INPUT_LAYER_SIZE, HIDDEN_LAYER_SIZE, NUM_LABELS, X, y, lambda_=0.0)
