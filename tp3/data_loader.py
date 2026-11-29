@@ -11,12 +11,12 @@ for f in ['TP3data1.mat', 'TP3poids.mat']:
         raise FileNotFoundError(f"Le fichier '{f}' est introuvable. Placez-le dans le même dossier !")
 
 # 1. Chargement des données d'apprentissage (X et y)
-data = scipy.io.loadmat('TP3data1.mat')
+data = scipy.io.loadmat('tp3/TP3data1.mat')
 X = data['X']        # Dimensions : (5000, 400)
 y = data['y']        # Dimensions : (5000, 1)
 
 # 2. Chargement des poids entraînés (Theta1 et Theta2)
-weights = scipy.io.loadmat('TP3poids.mat')
+weights = scipy.io.loadmat('tp3/TP3poids.mat')
 Theta1 = weights['Theta1']  # Dimensions : (25, 401)
 Theta2 = weights['Theta2']  # Dimensions : (10, 26)
 

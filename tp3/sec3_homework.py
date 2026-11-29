@@ -1,5 +1,5 @@
 """
-sec3_homework.py - Section 3 : HomeWork (Coût régularisé)
+tp3/sec3_homework.py - Section 3 : HomeWork (Coût régularisé)
 """
 import numpy as np
 from data_loader import X, y, Theta1, Theta2, nn_params, INPUT_LAYER_SIZE, HIDDEN_LAYER_SIZE, NUM_LABELS
