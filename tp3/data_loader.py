@@ -1,30 +1,79 @@
 """
-data_loader.py - Module de chargement central des données et des poids
+data_loader.py - Module de chargement robuste avec auto-détection des fichiers
 """
+import sys
 import os
 import scipy.io
 import numpy as np
 
-# Vérification de la présence des fichiers
-for f in ['TP3data1.mat', 'TP3poids.mat']:
-    if not os.path.exists(f):
-        raise FileNotFoundError(f"Le fichier '{f}' est introuvable. Placez-le dans le même dossier !")
+# 1. Gestion des chemins dans sys.path
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PARENT_DIR = os.path.dirname(CURRENT_DIR)
 
-# 1. Chargement des données d'apprentissage (X et y)
-data = scipy.io.loadmat('tp3/TP3data1.mat')
-X = data['X']        # Dimensions : (5000, 400)
-y = data['y']        # Dimensions : (5000, 1)
+for path in [CURRENT_DIR, PARENT_DIR]:
+    if path not in sys.path:
+        sys.path.insert(0, path)
 
-# 2. Chargement des poids entraînés (Theta1 et Theta2)
-weights = scipy.io.loadmat('tp3/TP3poids.mat')
-Theta1 = weights['Theta1']  # Dimensions : (25, 401)
-Theta2 = weights['Theta2']  # Dimensions : (10, 26)
+# 2. Fonction de recherche intelligente de fichiers
+def find_file(candidate_names, search_dirs):
+    for directory in search_dirs:
+        if not os.path.isdir(directory):
+            continue
+        # Recherche exacte
+        for name in candidate_names:
+            full_path = os.path.join(directory, name)
+            if os.path.isfile(full_path):
+                return full_path
+        # Recherche insensible à la casse (ex: tp3data.mat vs TP3DATA.mat)
+        for f in os.listdir(directory):
+            for name in candidate_names:
+                if f.lower() == name.lower():
+                    return os.path.join(directory, f)
+    return None
 
-# 3. Vectorisation des paramètres en 1D (nn_params)
+search_locations = [CURRENT_DIR, PARENT_DIR, os.getcwd()]
+
+DATA_CANDIDATES = ['TP3data1.mat', 'TP3data.mat', 'tp3data1.mat', 'tp3data.mat', 'data.mat']
+WEIGHTS_CANDIDATES = ['TP3poids.mat', 'tp3poids.mat', 'poids.mat', 'weights.mat']
+
+data_file_path = find_file(DATA_CANDIDATES, search_locations)
+weights_file_path = find_file(WEIGHTS_CANDIDATES, search_locations)
+
+# 3. Diagnostic détaillé si un fichier manque encore
+if not data_file_path:
+    print("\n" + "!" * 70)
+    print("ERREUR : Impossible de trouver le fichier de données (.mat) !")
+    print(f"Fichiers actuellement présents dans '{CURRENT_DIR}' :")
+    print(" ->", os.listdir(CURRENT_DIR))
+    if os.path.exists(PARENT_DIR):
+        print(f"Fichiers dans le dossier parent '{PARENT_DIR}' :")
+        print(" ->", os.listdir(PARENT_DIR))
+    print("!" * 70 + "\n")
+    raise FileNotFoundError("Fichier de données introuvable. Vérifiez où est placé TP3data.mat / TP3data1.mat.")
+
+if not weights_file_path:
+    raise FileNotFoundError("Fichier des poids introuvable. Vérifiez où est placé TP3poids.mat.")
+
+print(f"[OK] Fichier de données trouvé : {data_file_path}")
+print(f"[OK] Fichier des poids trouvé   : {weights_file_path}")
+
+# 4. Chargement des données
+data = scipy.io.loadmat(data_file_path)
+x_key = 'X' if 'X' in data else 'x'
+y_key = 'y' if 'y' in data else 'Y'
+X = data[x_key]        # (5000, 400)
+y = data[y_key]        # (5000, 1)
+
+# 5. Chargement des poids
+weights = scipy.io.loadmat(weights_file_path)
+t1_key = 'Theta1' if 'Theta1' in weights else 'theta1'
+t2_key = 'Theta2' if 'Theta2' in weights else 'theta2'
+Theta1 = weights[t1_key]  # (25, 401)
+Theta2 = weights[t2_key]  # (10, 26)
+
+# 6. Constantes et déroulage de paramètres
 nn_params = np.concatenate([Theta1.flatten(), Theta2.flatten()])
-
-# 4. Constantes globales du réseau
-INPUT_LAYER_SIZE = 400      # 20x20 pixels
-HIDDEN_LAYER_SIZE = 25     # 25 neurones cachés
-NUM_LABELS = 10            # 10 classes (chiffres 1 à 10, où 10 correspond au 0)
-M = X.shape[0]              # 5000 exemples
+INPUT_LAYER_SIZE = 400
+HIDDEN_LAYER_SIZE = 25
+NUM_LABELS = 10
+M = X.shape[0]

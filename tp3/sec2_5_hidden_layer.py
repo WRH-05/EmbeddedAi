@@ -1,6 +1,13 @@
 """
 sec2_5_hidden_layer.py - Section 2.5 : Visualisation de la couche cachée
 """
+import sys
+import os
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if CURRENT_DIR not in sys.path:
+    sys.path.insert(0, CURRENT_DIR)
+
 import matplotlib.pyplot as plt
 from data_loader import Theta1
 
@@ -9,7 +16,6 @@ def run(show_plots=True):
     print("SECTION 2.5 : VISUALISATION DE LA COUCHE CACHÉE")
     print("=" * 60)
     
-    # On retire la colonne du biais (colonne 0) -> reste (25, 400)
     Theta1_sans_biais = Theta1[:, 1:]
     
     # Q.1 : 1ère et 5ème unité cachée

@@ -1,6 +1,13 @@
 """
 sec2_3_model_representation.py - Section 2.3 : Dimensions du modèle
 """
+import sys
+import os
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if CURRENT_DIR not in sys.path:
+    sys.path.insert(0, CURRENT_DIR)
+
 from data_loader import Theta1, Theta2, nn_params
 
 def run():

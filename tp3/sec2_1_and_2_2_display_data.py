@@ -1,6 +1,13 @@
 """
 sec2_1_and_2_2_display_data.py - Section 2.1 & 2.2 : Affichage des données
 """
+import sys
+import os
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if CURRENT_DIR not in sys.path:
+    sys.path.insert(0, CURRENT_DIR)
+
 import numpy as np
 import matplotlib.pyplot as plt
 from data_loader import X, y
@@ -12,7 +19,6 @@ def traceData(X_subset, nrows=10, ncols=10, show=True):
     indices = np.random.permutation(X_subset.shape[0])[:nrows * ncols]
     
     for idx, ax in enumerate(axes.flat):
-        # order='F' pour correspondre à l'encodage colonne de MATLAB
         img = X_subset[indices[idx], :].reshape(20, 20, order='F')
         ax.imshow(img, cmap='gray')
         ax.axis('off')
