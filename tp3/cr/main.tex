@@ -111,6 +111,19 @@ La figure~\ref{fig:donnees} montre les 100 exemples échantillonnés et tracés 
 \section{Modèle et propagation avant}
 Le réseau chargé depuis \texttt{TP3poids.mat} possède une couche d'entrée de 400 pixels, une couche cachée de 25 neurones et une sortie de 10 classes. Les matrices ont les dimensions $\Theta^{(1)}\in\mathbb{R}^{25\times401}$ et $\Theta^{(2)}\in\mathbb{R}^{10\times26}$ ; leur première colonne porte les biais. Le vecteur aplati contient 10\,285 paramètres.
 
+Le schéma de la figure~\ref{fig:architecture} résume les couches et les opérations effectuées. Chaque neurone d'une couche est relié aux sorties de la couche précédente.
+\begin{figure}[!ht]
+    \centering
+    \small
+    \fbox{\begin{minipage}[c][0.85cm][c]{0.20\columnwidth}\centering Entrée\\400 pixels\end{minipage}}
+    \(\xrightarrow{\Theta^{(1)}}\)
+    \fbox{\begin{minipage}[c][0.85cm][c]{0.24\columnwidth}\centering Cachée\\25 neurones\end{minipage}}
+    \(\xrightarrow{\Theta^{(2)}}\)
+    \fbox{\begin{minipage}[c][0.85cm][c]{0.20\columnwidth}\centering Sortie\\10 scores\end{minipage}}
+    \caption{Architecture du réseau utilisé dans le TP.}
+    \label{fig:architecture}
+\end{figure}
+
 Pour chaque couche, la fonction d'activation est la sigmoïde
 \[
 g(z)=\frac{1}{1+\exp(-z)}.
@@ -128,8 +141,25 @@ La fonction de coût utilisée est l'entropie croisée multi-étiquette, moyenn�
 J=-\frac1m\sum_{i=1}^{m}\sum_{k=1}^{10}
 \left[y_k^{(i)}\log h_k^{(i)}+(1-y_k^{(i)})\log(1-h_k^{(i)})\right].
 \]
-Dans le code, les étiquettes sont converties en vecteurs indicateurs. Le coût des paramètres fournis vaut $0{,}287629$. Avec des poids tous nuls, chaque sortie vaut $0{,}5$ et le coût obtenu, $6{,}931472=10\ln 2$, correspond à la valeur attendue. Avec des poids tous égaux à 1, le coût monte à $234{,}000114$ : la saturation des activations ne garantit pas une bonne classification.
-Cette perte quantifie l'écart entre sorties et étiquettes et sert de critère à minimiser lors d'un apprentissage. Ici, elle est seulement évaluée : aucun calcul de gradient ni mise à jour des poids n'est effectué.
+Dans le code, les étiquettes sont converties en vecteurs indicateurs. Les coûts mesurés sont résumés dans le tableau~\ref{tab:couts}.
+\begin{table}[!ht]
+    \centering
+    \small
+    \begin{tabular}{lc}
+        \hline
+        Essai & Coût $J$\\
+        \hline
+        Paramètres fournis, $\lambda=0$ & 0,287629\\
+        Tous les poids nuls, $\lambda=0$ & 6,931472\\
+        Tous les poids égaux à 1, $\lambda=0$ & 234,000114\\
+        Paramètres fournis, $\lambda=1$ & 0,383770\\
+        Paramètres fournis, $\lambda=3$ & 0,576051\\
+        \hline
+    \end{tabular}
+    \caption{Coûts calculés pour les différents paramètres testés.}
+    \label{tab:couts}
+\end{table}
+Avec des poids nuls, chaque sortie vaut $0{,}5$ et le coût obtenu, $6{,}931472=10\ln 2$, est celui attendu. Avec des poids tous égaux à 1, le coût monte à $234{,}000114$ : des activations saturées ne garantissent pas une bonne classification. Cette perte mesure l'écart entre sorties et étiquettes. Ici, elle est seulement évaluée : aucun calcul de gradient ni mise à jour des poids n'est effectué.
 
 \section{Unités cachées et interprétation}
 Les 400 poids associés aux pixels de chaque neurone caché peuvent être remis en forme en images $20\times20$ (la colonne de biais est exclue). Les figures~\ref{fig:deux-unites} et~\ref{fig:25-unites} reproduisent les visualisations générées par \texttt{sec2\_5\_hidden\_layer.py}. Elles montrent des motifs de poids différents, interprétables comme des caractéristiques apprises par les paramètres fournis. À elles seules, ces images ne permettent pas d'attribuer avec certitude une classe ou une signification sémantique à chaque neurone.
@@ -157,15 +187,16 @@ La figure~\ref{fig:prediction} est l'exemple enregistré par le script : le chif
     \label{fig:prediction}
 \end{figure}
 
-\section{Régularisation et bilan}
+\section{Régularisation}
 Le coût régularisé ajoute une pénalité quadratique aux poids non-biais, sans modifier la propagation avant :
 \[
 J_\lambda=J+\frac{\lambda}{2m}
 \left(\sum_{r=1}^{25}\sum_{c=2}^{401}(\Theta^{(1)}_{r,c})^2+
 \sum_{r=1}^{10}\sum_{c=2}^{26}(\Theta^{(2)}_{r,c})^2\right).
 \]
-Pour les mêmes paramètres chargés, le code donne $J_1=0{,}383770$ et $J_3=0{,}576051$, contre $J_0=0{,}287629$. La précision reste à 97,52\,\%, car la partie « devoir » recalcule le coût et la prédiction des poids existants ; elle n'optimise pas ni ne réentraîne le réseau avec ces valeurs de $\lambda$.
+Pour les mêmes paramètres chargés, le coût augmente avec $\lambda$ : $J_1=0{,}383770$ et $J_3=0{,}576051$, contre $J_0=0{,}287629$. Cette hausse vient de la pénalité ajoutée. La précision reste à 97,52\,\%, car le script recalcule le coût et les prédictions des poids existants ; il ne réentraîne pas le réseau avec ces valeurs de $\lambda$.
 
-En résumé, les scripts vérifient les dimensions du modèle, calculent le coût, visualisent ses unités cachées et produisent des prédictions cohérentes avec les paramètres fournis. Les résultats confirment une bonne classification sur les exemples chargés, mais ne permettent pas de conclure sur la généralisation : il faudrait pour cela une évaluation sur des données séparées.
+\section{Conclusion}
+Les scripts vérifient les dimensions du modèle, calculent son coût, visualisent les unités cachées et produisent des prédictions à partir des paramètres fournis. La précision obtenue est bonne sur les 5\,000 exemples chargés, mais elle ne mesure pas la performance sur de nouvelles images, puisque le code ne prévoit pas de jeu de validation séparé. Pour évaluer la généralisation, il faudrait tester le réseau sur des données distinctes de celles utilisées ici.
 
 \end{document}
