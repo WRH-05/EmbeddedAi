@@ -97,7 +97,38 @@
 \pagenumbering{arabic}
 \twocolumn
 
-\section{Objectif et données}
+\section{Partie théorique}
+\subsection{Q.1 -- Principe d'un réseau à propagation avant}
+Les données traversent le réseau de la couche d'entrée vers la couche de sortie, sans boucle. Dans chaque neurone, on calcule une somme pondérée des activations précédentes, à laquelle on ajoute un biais, puis on applique une fonction d'activation. Pour un neurone $j$ de la couche $\ell$, cela s'écrit
+\[
+z_j^{(\ell)}=b_j^{(\ell)}+\sum_k w_{jk}^{(\ell)}a_k^{(\ell-1)},
+\qquad
+a_j^{(\ell)}=g\!\left(z_j^{(\ell)}\right).
+\]
+La couche de sortie fournit un score pour chaque classe ; la classe prédite est celle dont le score est le plus élevé. Pendant l'apprentissage, les poids sont ajustés pour réduire l'erreur entre les sorties et les étiquettes. Dans ce TP, les poids sont déjà fournis : le code effectue la propagation avant, mais ne les entraîne pas.
+
+\subsection{Q.2 -- Rôle de la fonction sigmoïde}
+La sigmoïde est une fonction d'activation définie par
+\begin{equation}
+g(z)=\frac{1}{1+\exp(-z)}.
+\label{eq:sigmoide}
+\end{equation}
+Elle transforme une somme pondérée en une valeur comprise entre 0 et 1 et introduit une non-linéarité. Sans cette non-linéarité, plusieurs couches successives ne pourraient représenter qu'une transformation linéaire. Sa dérivée simple, $g'(z)=g(z)(1-g(z))$, facilite aussi le calcul des gradients lors de l'apprentissage. Ici, elle est utilisée dans les deux couches ; les dix sorties restent des scores indépendants et ne sont pas normalisées pour sommer à 1.
+
+\subsection{Q.3 -- Rôle du coût et de la régularisation}
+La fonction de coût mesure l'écart entre les sorties du réseau et les étiquettes attendues. Pour les étiquettes recodées en vecteurs indicateurs, le code utilise une entropie croisée binaire sommée sur les dix sorties. En notant $h_k^{(i)}=h_{\theta,k}(x^{(i)})$ la sortie associée à la classe $k$ pour l'exemple $i$, on obtient
+\begin{equation}
+\begin{aligned}
+J(\Theta)=-\frac{1}{m}\sum_{i=1}^{m}\sum_{k=1}^{10}\biggl[
+&y_k^{(i)}\log h_k^{(i)}\\
+&+(1-y_k^{(i)})\log\!\left(1-h_k^{(i)}\right)\biggr].
+\end{aligned}
+\label{eq:cout}
+\end{equation}
+Pendant l'apprentissage, on cherche des poids qui minimisent ce coût, généralement à l'aide de la rétropropagation du gradient. La régularisation ajoute une pénalité sur les poids (sans pénaliser les biais) afin d'éviter des poids trop grands et de limiter le surapprentissage. Son intensité est contrôlée par $\lambda$ : si $\lambda=0$, il n'y a pas de pénalité ; si $\lambda$ augmente, celle-ci devient plus forte. Une valeur trop élevée peut toutefois conduire à un modèle qui s'ajuste insuffisamment aux données.
+
+\section{Partie pratique}
+\subsection{Données et visualisation}
 Ce TP met en œuvre un réseau neuronal entièrement connecté pour reconnaître les chiffres manuscrits de 0 à 9. Le jeu chargé par \texttt{data\_loader.py} contient 5\,000 images en niveaux de gris. Chaque image de $20\times20$ pixels est aplatie en un vecteur de 400 valeurs, d'où $X\in\mathbb{R}^{5000\times400}$. Les étiquettes sont codées de 1 à 10 : l'indice 10 représente le chiffre 0.
 
 La figure~\ref{fig:donnees} montre les 100 exemples échantillonnés et tracés par \texttt{sec2\_1\_and\_2\_2\_display\_data.py}. L'ordre d'affichage est aléatoire ; les images illustrent la variabilité des écritures, sans constituer un nouvel ensemble de test.
@@ -108,7 +139,7 @@ La figure~\ref{fig:donnees} montre les 100 exemples échantillonnés et tracés 
     \label{fig:donnees}
 \end{figure}
 
-\section{Modèle et propagation avant}
+\subsection{Représentation du modèle et propagation avant}
 Le réseau chargé depuis \texttt{TP3poids.mat} possède une couche d'entrée de 400 pixels, une couche cachée de 25 neurones et une sortie de 10 classes. Les matrices ont les dimensions $\Theta^{(1)}\in\mathbb{R}^{25\times401}$ et $\Theta^{(2)}\in\mathbb{R}^{10\times26}$ ; leur première colonne porte les biais. Le vecteur aplati contient 10\,285 paramètres.
 
 Le schéma de la figure~\ref{fig:architecture} résume les couches et les opérations effectuées. Chaque neurone d'une couche est relié aux sorties de la couche précédente.
@@ -124,11 +155,7 @@ Le schéma de la figure~\ref{fig:architecture} résume les couches et les opéra
     \label{fig:architecture}
 \end{figure}
 
-Pour chaque couche, la fonction d'activation est la sigmoïde
-\[
-g(z)=\frac{1}{1+\exp(-z)}.
-\]
-Elle introduit une non-linéarité et ramène chaque activation entre 0 et 1 ; les dix sorties sont des scores indépendants, pas une distribution normalisée par softmax. La propagation calcule $a^{(1)}=[\mathbf{1}\;\;X]$, $a^{(2)}=g(a^{(1)}\Theta^{(1)\mathsf T})$ puis $h_\theta(X)=g([\mathbf{1}\;\;a^{(2)}]\Theta^{(2)\mathsf T})$. La classe prédite est celle dont la sortie est maximale. La courbe observée (figure~\ref{fig:sigmoide}) est croissante, bornée entre 0 et 1, et vaut $0{,}5$ en zéro.
+La propagation avant du code calcule $a^{(1)}=[\mathbf{1}\;\;X]$, $a^{(2)}=g(a^{(1)}\Theta^{(1)\mathsf T})$ puis $h_\theta(X)=g([\mathbf{1}\;\;a^{(2)}]\Theta^{(2)\mathsf T})$, avec la sigmoïde définie en \eqref{eq:sigmoide}. La courbe tracée par le script (figure~\ref{fig:sigmoide}) est croissante, comprise entre 0 et 1, et vaut $0{,}5$ en zéro.
 \begin{figure}[!ht]
     \centering
     \includegraphics[width=\columnwidth]{../outputs/02_sigmoid.png}
@@ -136,12 +163,7 @@ Elle introduit une non-linéarité et ramène chaque activation entre 0 et 1 ; l
     \label{fig:sigmoide}
 \end{figure}
 
-La fonction de coût utilisée est l'entropie croisée multi-étiquette, moyennée sur les exemples :
-\[
-J=-\frac1m\sum_{i=1}^{m}\sum_{k=1}^{10}
-\left[y_k^{(i)}\log h_k^{(i)}+(1-y_k^{(i)})\log(1-h_k^{(i)})\right].
-\]
-Dans le code, les étiquettes sont converties en vecteurs indicateurs. Les coûts mesurés sont résumés dans le tableau~\ref{tab:couts}.
+Les étiquettes sont converties en vecteurs indicateurs et le coût défini en \eqref{eq:cout} est calculé avec les paramètres fournis. Les valeurs obtenues sont résumées dans le tableau~\ref{tab:couts}.
 \begin{table}[!ht]
     \centering
     \small
@@ -161,7 +183,7 @@ Dans le code, les étiquettes sont converties en vecteurs indicateurs. Les coût
 \end{table}
 Avec des poids nuls, chaque sortie vaut $0{,}5$ et le coût obtenu, $6{,}931472=10\ln 2$, est celui attendu. Avec des poids tous égaux à 1, le coût monte à $234{,}000114$ : des activations saturées ne garantissent pas une bonne classification. Cette perte mesure l'écart entre sorties et étiquettes. Ici, elle est seulement évaluée : aucun calcul de gradient ni mise à jour des poids n'est effectué.
 
-\section{Unités cachées et interprétation}
+\subsection{Unités cachées et interprétation}
 Les 400 poids associés aux pixels de chaque neurone caché peuvent être remis en forme en images $20\times20$ (la colonne de biais est exclue). Les figures~\ref{fig:deux-unites} et~\ref{fig:25-unites} reproduisent les visualisations générées par \texttt{sec2\_5\_hidden\_layer.py}. Elles montrent des motifs de poids différents, interprétables comme des caractéristiques apprises par les paramètres fournis. À elles seules, ces images ne permettent pas d'attribuer avec certitude une classe ou une signification sémantique à chaque neurone.
 \begin{figure}[!ht]
     \centering
@@ -176,7 +198,7 @@ Les 400 poids associés aux pixels de chaque neurone caché peuvent être remis 
     \label{fig:25-unites}
 \end{figure}
 
-\section{Prédiction et résultats}
+\subsection{Prédiction et résultats}
 La fonction \texttt{predict} effectue la propagation avant sur les 5\,000 exemples et choisit, pour chacun, l'indice de la sortie maximale. La précision calculée est de \textbf{97,52\,\%}. Il s'agit de la précision sur les données chargées (ensemble utilisé dans le calcul), et non d'une mesure de validation indépendante : le code ne crée pas de partition apprentissage/validation.
 
 La figure~\ref{fig:prediction} est l'exemple enregistré par le script : le chiffre affiché est prédit correctement (5, étiquette vraie 5). Comme le script tire cet exemple au hasard, une nouvelle exécution peut afficher une autre image et une autre prédiction.
@@ -187,7 +209,7 @@ La figure~\ref{fig:prediction} est l'exemple enregistré par le script : le chif
     \label{fig:prediction}
 \end{figure}
 
-\section{Régularisation}
+\subsection{Régularisation}
 Le coût régularisé ajoute une pénalité quadratique aux poids non-biais, sans modifier la propagation avant :
 \[
 J_\lambda=J+\frac{\lambda}{2m}
