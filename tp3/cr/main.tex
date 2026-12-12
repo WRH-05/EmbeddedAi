@@ -20,11 +20,18 @@
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \setlength{\columnsep}{0.65cm}
-\setlength{\parskip}{2pt}
-\setlength{\intextsep}{5pt}
-\setlength{\textfloatsep}{6pt}
-\captionsetup{font=footnotesize,skip=3pt}
+\setlength{\parskip}{1pt}
+\setlength{\intextsep}{3pt}
+\setlength{\textfloatsep}{4pt}
+\captionsetup{font=footnotesize,skip=2pt}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+
+\makeatletter
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.5ex \@plus -.3ex \@minus -.2ex}%
+  {.6ex \@plus .1ex}%
+  {\normalfont\normalsize\bfseries}}
+\makeatother
 
 \begin{document}
 \onecolumn
@@ -134,7 +141,7 @@ Ce TP met en œuvre un réseau neuronal entièrement connecté pour reconnaître
 La figure~\ref{fig:donnees} montre les 100 exemples échantillonnés et tracés par \texttt{sec2\_1\_and\_2\_2\_display\_data.py}. L'ordre d'affichage est aléatoire ; les images illustrent la variabilité des écritures, sans constituer un nouvel ensemble de test.
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=\columnwidth]{../outputs/01_dataset.png}
+    \includegraphics[width=0.88\columnwidth]{../outputs/01_dataset.png}
     \caption{Exemples d'images du jeu chargé.}
     \label{fig:donnees}
 \end{figure}
@@ -158,7 +165,7 @@ Le schéma de la figure~\ref{fig:architecture} résume les couches et les opéra
 La propagation avant du code calcule $a^{(1)}=[\mathbf{1}\;\;X]$, $a^{(2)}=g(a^{(1)}\Theta^{(1)\mathsf T})$ puis $h_\theta(X)=g([\mathbf{1}\;\;a^{(2)}]\Theta^{(2)\mathsf T})$, avec la sigmoïde définie en \eqref{eq:sigmoide}. La courbe tracée par le script (figure~\ref{fig:sigmoide}) est croissante, comprise entre 0 et 1, et vaut $0{,}5$ en zéro.
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=\columnwidth]{../outputs/02_sigmoid.png}
+    \includegraphics[width=0.82\columnwidth]{../outputs/02_sigmoid.png}
     \caption{Sigmoïde calculée sur l'intervalle $[-10,10]$.}
     \label{fig:sigmoide}
 \end{figure}
@@ -187,13 +194,13 @@ Avec des poids nuls, chaque sortie vaut $0{,}5$ et le coût obtenu, $6{,}931472=
 Les 400 poids associés aux pixels de chaque neurone caché peuvent être remis en forme en images $20\times20$ (la colonne de biais est exclue). Les figures~\ref{fig:deux-unites} et~\ref{fig:25-unites} reproduisent les visualisations générées par \texttt{sec2\_5\_hidden\_layer.py}. Elles montrent des motifs de poids différents, interprétables comme des caractéristiques apprises par les paramètres fournis. À elles seules, ces images ne permettent pas d'attribuer avec certitude une classe ou une signification sémantique à chaque neurone.
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=\columnwidth]{../outputs/03_unites_1_et_5.png}
+    \includegraphics[width=0.78\columnwidth]{../outputs/03_unites_1_et_5.png}
     \caption{Poids des première et cinquième unités cachées.}
     \label{fig:deux-unites}
 \end{figure}
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=0.82\columnwidth]{../outputs/04_25_unites.png}
+    \includegraphics[width=0.68\columnwidth]{../outputs/04_25_unites.png}
     \caption{Poids des 25 unités cachées, sans biais.}
     \label{fig:25-unites}
 \end{figure}
@@ -204,12 +211,12 @@ La fonction \texttt{predict} effectue la propagation avant sur les 5\,000 exempl
 La figure~\ref{fig:prediction} est l'exemple enregistré par le script : le chiffre affiché est prédit correctement (5, étiquette vraie 5). Comme le script tire cet exemple au hasard, une nouvelle exécution peut afficher une autre image et une autre prédiction.
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=0.78\columnwidth]{../outputs/05_prediction.png}
+    \includegraphics[width=0.60\columnwidth]{../outputs/05_prediction.png}
     \caption{Exemple de prédiction enregistré : 5 prédit, 5 attendu.}
     \label{fig:prediction}
 \end{figure}
 
-\subsection{Régularisation}
+\section{HomeWork : Régularisation}
 Le coût régularisé ajoute une pénalité quadratique aux poids non-biais, sans modifier la propagation avant :
 \[
 J_\lambda=J+\frac{\lambda}{2m}
