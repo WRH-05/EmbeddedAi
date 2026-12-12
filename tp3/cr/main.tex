@@ -1,60 +1,41 @@
 \documentclass[10pt,a4paper,twocolumn]{article}
 
-% Paramètres de langue et d'encodage
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
-
-% Mise en page et marges
-\usepackage[margin=1.5cm, top=2.5cm, bottom=2cm, headheight=15pt]{geometry}
-
-% Packages mathématiques, graphiques et tableaux
-\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=1.5cm,top=2.2cm,bottom=1.8cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{tabularx}
 \usepackage{float}
-\usepackage{hyperref}
-\usepackage{xcolor}
 \usepackage{caption}
-\usepackage{subcaption}
-\usepackage{listings}
-
-% Package d'en-tête et pied de page
 \usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{hyperref}
 
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{USTHB, FGE, ELN}
 \fancyhead[C]{5\textsuperscript{ème} GEI}
-\fancyhead[R]{TP Intelligence Artificielle}
+\fancyhead[R]{TP Intelligence artificielle}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-
-% Configuration Listings Python
-\lstset{
-  language=Python, 
-  basicstyle=\scriptsize\ttfamily,
-  keywordstyle=\bfseries\color{blue!80!black},
-  stringstyle=\color{green!50!black},
-  commentstyle=\color{gray}\itshape,
-  numbers=left, 
-  numberstyle=\tiny\color{gray},
-  frame=single, 
-  breaklines=true, 
-  showstringspaces=false, 
-  tabsize=4
-}
+\setlength{\columnsep}{0.65cm}
+\setlength{\parskip}{2pt}
+\setlength{\intextsep}{5pt}
+\setlength{\textfloatsep}{6pt}
+\captionsetup{font=footnotesize,skip=3pt}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
 
 \begin{document}
+\onecolumn
+\hypersetup{pageanchor=false}
 
-% ==========================================
-% PAGE DE GARDE
-% ==========================================
+% Page de garde reprise du gabarit du compte rendu precedent.
 \begin{titlepage}
+    \thispagestyle{empty}
     \noindent
     \begin{minipage}{0.18\textwidth}
-        \includegraphics[width=\linewidth]{usthb.png} 
+        \includegraphics[width=\linewidth]{../imgs/usthb.png}
     \end{minipage}
     \hfill
     \begin{minipage}{0.6\textwidth}
@@ -69,41 +50,37 @@
     \hfill
     \begin{minipage}{0.18\textwidth}
         \raggedleft
-        \includegraphics[width=\linewidth]{fge.png} 
+        \includegraphics[width=\linewidth]{../imgs/fge.png}
     \end{minipage}
 
     \vspace{1.8cm}
-
     \begin{center}
         \textbf{\Large 5\textsuperscript{ème} Année Ingénieur}\\[0.2cm]
         \textbf{\Large Génie Électrique Industriel (GEI)}
     \end{center}
 
     \vspace{1.8cm}
-
     \begin{center}
         \textbf{\Huge Travaux Pratiques}\\[0.6cm]
         \textbf{\LARGE INTELLIGENCE ARTIFICIELLE EMBARQUÉE}\\[0.6cm]
-        \Large Compte rendu № 2\\[0.4cm]
-        \Large Date : 24 novembre 2026
+        \Large Compte rendu № 3\\[0.4cm]
+        \Large Date : 12 décembre 2026
     \end{center}
 
     \vspace{1.2cm}
-
     \begin{center}
         \framebox[\textwidth]{
             \begin{minipage}{0.92\textwidth}
                 \vspace{0.4cm}
                 \centering
-                {\LARGE \textbf{Intitulé du TP : Machines à Vecteurs Supports (SVM)}}\\[0.25cm]
-                {\Large \textbf{Noyaux Linéaire et Gaussien, Validation Croisée}}
+                {\LARGE \textbf{Intitulé du TP : Réseaux de neurones}}\\[0.25cm]
+                {\Large \textbf{Classification de chiffres manuscrits par propagation avant}}
                 \vspace{0.4cm}
             \end{minipage}
         }
     \end{center}
 
     \vspace{1.8cm}
-
     \begin{flushleft}
         \Large
         \textbf{Enseignant responsable :} Mr. E. Meftah\\[0.4cm]
@@ -114,9 +91,81 @@
         \textbf{Sous-groupe :} 5\\[0.3cm]
         \textbf{E-mail :} \texttt{wrhachemi@gmail.com}
     \end{flushleft}
-
 \end{titlepage}
 
-% ==========================================
-% CORPS DU COMPTE RENDU
-% ==========================================
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+\twocolumn
+
+\section{Objectif et données}
+Ce TP met en œuvre un réseau neuronal entièrement connecté pour reconnaître les chiffres manuscrits de 0 à 9. Le jeu chargé par \texttt{data\_loader.py} contient 5\,000 images en niveaux de gris. Chaque image de $20\times20$ pixels est aplatie en un vecteur de 400 valeurs, d'où $X\in\mathbb{R}^{5000\times400}$. Les étiquettes sont codées de 1 à 10 : l'indice 10 représente le chiffre 0.
+
+La figure~\ref{fig:donnees} montre les 100 exemples échantillonnés et tracés par \texttt{sec2\_1\_and\_2\_2\_display\_data.py}. L'ordre d'affichage est aléatoire ; les images illustrent la variabilité des écritures, sans constituer un nouvel ensemble de test.
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\columnwidth]{../outputs/01_dataset.png}
+    \caption{Exemples d'images du jeu chargé.}
+    \label{fig:donnees}
+\end{figure}
+
+\section{Modèle et propagation avant}
+Le réseau chargé depuis \texttt{TP3poids.mat} possède une couche d'entrée de 400 pixels, une couche cachée de 25 neurones et une sortie de 10 classes. Les matrices ont les dimensions $\Theta^{(1)}\in\mathbb{R}^{25\times401}$ et $\Theta^{(2)}\in\mathbb{R}^{10\times26}$ ; leur première colonne porte les biais. Le vecteur aplati contient 10\,285 paramètres.
+
+Pour chaque couche, la fonction d'activation est la sigmoïde
+\[
+g(z)=\frac{1}{1+\exp(-z)}.
+\]
+Elle introduit une non-linéarité et ramène chaque activation entre 0 et 1 ; les dix sorties sont des scores indépendants, pas une distribution normalisée par softmax. La propagation calcule $a^{(1)}=[\mathbf{1}\;\;X]$, $a^{(2)}=g(a^{(1)}\Theta^{(1)\mathsf T})$ puis $h_\theta(X)=g([\mathbf{1}\;\;a^{(2)}]\Theta^{(2)\mathsf T})$. La classe prédite est celle dont la sortie est maximale. La courbe observée (figure~\ref{fig:sigmoide}) est croissante, bornée entre 0 et 1, et vaut $0{,}5$ en zéro.
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\columnwidth]{../outputs/02_sigmoid.png}
+    \caption{Sigmoïde calculée sur l'intervalle $[-10,10]$.}
+    \label{fig:sigmoide}
+\end{figure}
+
+La fonction de coût utilisée est l'entropie croisée multi-étiquette, moyennée sur les exemples :
+\[
+J=-\frac1m\sum_{i=1}^{m}\sum_{k=1}^{10}
+\left[y_k^{(i)}\log h_k^{(i)}+(1-y_k^{(i)})\log(1-h_k^{(i)})\right].
+\]
+Dans le code, les étiquettes sont converties en vecteurs indicateurs. Le coût des paramètres fournis vaut $0{,}287629$. Avec des poids tous nuls, chaque sortie vaut $0{,}5$ et le coût obtenu, $6{,}931472=10\ln 2$, correspond à la valeur attendue. Avec des poids tous égaux à 1, le coût monte à $234{,}000114$ : la saturation des activations ne garantit pas une bonne classification.
+Cette perte quantifie l'écart entre sorties et étiquettes et sert de critère à minimiser lors d'un apprentissage. Ici, elle est seulement évaluée : aucun calcul de gradient ni mise à jour des poids n'est effectué.
+
+\section{Unités cachées et interprétation}
+Les 400 poids associés aux pixels de chaque neurone caché peuvent être remis en forme en images $20\times20$ (la colonne de biais est exclue). Les figures~\ref{fig:deux-unites} et~\ref{fig:25-unites} reproduisent les visualisations générées par \texttt{sec2\_5\_hidden\_layer.py}. Elles montrent des motifs de poids différents, interprétables comme des caractéristiques apprises par les paramètres fournis. À elles seules, ces images ne permettent pas d'attribuer avec certitude une classe ou une signification sémantique à chaque neurone.
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\columnwidth]{../outputs/03_unites_1_et_5.png}
+    \caption{Poids des première et cinquième unités cachées.}
+    \label{fig:deux-unites}
+\end{figure}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.82\columnwidth]{../outputs/04_25_unites.png}
+    \caption{Poids des 25 unités cachées, sans biais.}
+    \label{fig:25-unites}
+\end{figure}
+
+\section{Prédiction et résultats}
+La fonction \texttt{predict} effectue la propagation avant sur les 5\,000 exemples et choisit, pour chacun, l'indice de la sortie maximale. La précision calculée est de \textbf{97,52\,\%}. Il s'agit de la précision sur les données chargées (ensemble utilisé dans le calcul), et non d'une mesure de validation indépendante : le code ne crée pas de partition apprentissage/validation.
+
+La figure~\ref{fig:prediction} est l'exemple enregistré par le script : le chiffre affiché est prédit correctement (5, étiquette vraie 5). Comme le script tire cet exemple au hasard, une nouvelle exécution peut afficher une autre image et une autre prédiction.
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.78\columnwidth]{../outputs/05_prediction.png}
+    \caption{Exemple de prédiction enregistré : 5 prédit, 5 attendu.}
+    \label{fig:prediction}
+\end{figure}
+
+\section{Régularisation et bilan}
+Le coût régularisé ajoute une pénalité quadratique aux poids non-biais, sans modifier la propagation avant :
+\[
+J_\lambda=J+\frac{\lambda}{2m}
+\left(\sum_{r=1}^{25}\sum_{c=2}^{401}(\Theta^{(1)}_{r,c})^2+
+\sum_{r=1}^{10}\sum_{c=2}^{26}(\Theta^{(2)}_{r,c})^2\right).
+\]
+Pour les mêmes paramètres chargés, le code donne $J_1=0{,}383770$ et $J_3=0{,}576051$, contre $J_0=0{,}287629$. La précision reste à 97,52\,\%, car la partie « devoir » recalcule le coût et la prédiction des poids existants ; elle n'optimise pas ni ne réentraîne le réseau avec ces valeurs de $\lambda$.
+
+En résumé, les scripts vérifient les dimensions du modèle, calculent le coût, visualisent ses unités cachées et produisent des prédictions cohérentes avec les paramètres fournis. Les résultats confirment une bonne classification sur les exemples chargés, mais ne permettent pas de conclure sur la généralisation : il faudrait pour cela une évaluation sur des données séparées.
+
+\end{document}
