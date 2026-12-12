@@ -1,0 +1,122 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+% Paramètres de langue et d'encodage
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% Mise en page et marges
+\usepackage[margin=1.5cm, top=2.5cm, bottom=2cm, headheight=15pt]{geometry}
+
+% Packages mathématiques, graphiques et tableaux
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+
+% Package d'en-tête et pied de page
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{USTHB, FGE, ELN}
+\fancyhead[C]{5\textsuperscript{ème} GEI}
+\fancyhead[R]{TP Intelligence Artificielle}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Configuration Listings Python
+\lstset{
+  language=Python, 
+  basicstyle=\scriptsize\ttfamily,
+  keywordstyle=\bfseries\color{blue!80!black},
+  stringstyle=\color{green!50!black},
+  commentstyle=\color{gray}\itshape,
+  numbers=left, 
+  numberstyle=\tiny\color{gray},
+  frame=single, 
+  breaklines=true, 
+  showstringspaces=false, 
+  tabsize=4
+}
+
+\begin{document}
+
+% ==========================================
+% PAGE DE GARDE
+% ==========================================
+\begin{titlepage}
+    \noindent
+    \begin{minipage}{0.18\textwidth}
+        \includegraphics[width=\linewidth]{usthb.png} 
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.6\textwidth}
+        \centering
+        \small
+        République Algérienne Démocratique et Populaire\\
+        Ministère de l'Enseignement Supérieur et de la Recherche Scientifique\\
+        Université des Sciences et de la Technologie Houari Boumediene\\[0.3cm]
+        \textbf{\large Faculté de Génie Électrique}\\[0.1cm]
+        \textbf{\large Département d'Électronique}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.18\textwidth}
+        \raggedleft
+        \includegraphics[width=\linewidth]{fge.png} 
+    \end{minipage}
+
+    \vspace{1.8cm}
+
+    \begin{center}
+        \textbf{\Large 5\textsuperscript{ème} Année Ingénieur}\\[0.2cm]
+        \textbf{\Large Génie Électrique Industriel (GEI)}
+    \end{center}
+
+    \vspace{1.8cm}
+
+    \begin{center}
+        \textbf{\Huge Travaux Pratiques}\\[0.6cm]
+        \textbf{\LARGE INTELLIGENCE ARTIFICIELLE EMBARQUÉE}\\[0.6cm]
+        \Large Compte rendu № 2\\[0.4cm]
+        \Large Date : 24 novembre 2026
+    \end{center}
+
+    \vspace{1.2cm}
+
+    \begin{center}
+        \framebox[\textwidth]{
+            \begin{minipage}{0.92\textwidth}
+                \vspace{0.4cm}
+                \centering
+                {\LARGE \textbf{Intitulé du TP : Machines à Vecteurs Supports (SVM)}}\\[0.25cm]
+                {\Large \textbf{Noyaux Linéaire et Gaussien, Validation Croisée}}
+                \vspace{0.4cm}
+            \end{minipage}
+        }
+    \end{center}
+
+    \vspace{1.8cm}
+
+    \begin{flushleft}
+        \Large
+        \textbf{Enseignant responsable :} Mr. E. Meftah\\[0.4cm]
+        \textbf{Nom et Prénom de l'étudiant 1 :} Hachemi Rahim Wassim\\
+        \textbf{Matricule :} 222231473010\\[0.3cm]
+        \textbf{Nom et Prénom de l'étudiant 2 :} Tedjoui Abdelmalek\\
+        \textbf{Matricule :} 222231659920\\[0.3cm]
+        \textbf{Sous-groupe :} 5\\[0.3cm]
+        \textbf{E-mail :} \texttt{wrhachemi@gmail.com}
+    \end{flushleft}
+
+\end{titlepage}
+
+% ==========================================
+% CORPS DU COMPTE RENDU
+% ==========================================
